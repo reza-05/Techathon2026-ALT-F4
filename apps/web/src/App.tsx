@@ -3,7 +3,7 @@ import { AlertPanel } from "./components/AlertPanel";
 import { ActivityFeed } from "./components/ActivityFeed";
 import { KpiCard } from "./components/KpiCard";
 import { OfficeMap } from "./components/OfficeMap";
-import { useOfficeSocket } from "./use-office-socket";
+import { useOfficeSocket, API_URL } from "./use-office-socket";
 
 export function App() {
   const { snapshot, connectionStatus, toggleDevice, togglingIds } = useOfficeSocket();
@@ -14,7 +14,11 @@ export function App() {
         <div className="loading-panel">
           <span className="loading-mark"><Zap size={18} /></span>
           <h1>Connecting to Office Mission Control</h1>
-          <p>Synchronizing live building telemetry feed (Waking up server if idle)...</p>
+          <p>
+            {connectionStatus === "offline"
+              ? `Cannot reach telemetry server (${API_URL}). If hosted on Render free tier, it may be waking up—retrying automatically...`
+              : "Synchronizing live building telemetry feed (Waking up server if idle)..."}
+          </p>
         </div>
       </main>
     );

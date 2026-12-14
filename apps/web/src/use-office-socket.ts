@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import type { ConnectionStatus, OfficeSnapshot } from "@altf4/shared";
 
-export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+export const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
 
 export function useOfficeSocket() {
   const [snapshot, setSnapshot] = useState<OfficeSnapshot | null>(null);
@@ -53,19 +55,35 @@ export function useOfficeSocket() {
     setSnapshot((prev) => {
       if (!prev) return prev;
       const updatedDevices = prev.devices.map((device) => {
-        if (device.id === deviceId) {
-          return { ...device, isOn: !device.isOn };
-        }
-        return device;
+        if (device.id !== deviceId) return device;
+        const nextIsOn = device.status !== "on";
+        const nextPower = nextIsOn ? device.ratedWatts : 0;
+        return {
+          ...device,
+          isOn: nextIsOn,
+          status: nextIsOn ? ("on" as const) : ("off" as const),
+          powerDraw: nextPower,
+          currentWatts: nextPower
+        };
       });
-      const currentPowerWatts = updatedDevices.reduce(
-        (sum, d) => sum + (d.isOn ? d.watts : 0),
-        0
-      );
+      const updatedRooms = prev.rooms.map((room) => {
+        const roomDevices = updatedDevices.filter((d) => d.roomId === room.id);
+        return {
+          ...room,
+          activeDevices: roomDevices.filter((d) => d.status === "on").length,
+          activeFans: roomDevices.filter((d) => d.type === "fan" && d.status === "on").length,
+          activeLights: roomDevices.filter((d) => d.type === "light" && d.status === "on").length,
+          currentWatts: roomDevices.reduce((sum, d) => sum + d.powerDraw, 0)
+        };
+      });
+      const totalWatts = updatedDevices.reduce((sum, d) => sum + d.powerDraw, 0);
+      const activeDeviceCount = updatedDevices.filter((d) => d.status === "on").length;
       return {
         ...prev,
         devices: updatedDevices,
-        currentPowerWatts
+        rooms: updatedRooms,
+        activeDeviceCount,
+        totalWatts
       };
     });
 

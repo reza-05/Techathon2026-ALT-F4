@@ -1,7 +1,7 @@
 import { getRoomDefinition, type OfficeSnapshot, type RoomId } from "@altf4/shared";
 
 const openAiApiKey = process.env.OPENAI_API_KEY;
-const openAiModel = process.env.OPENAI_MODEL ?? "gpt-5.5";
+const openAiModel = process.env.OPENAI_MODEL ?? "gpt-4o";
 
 type ReplyKind = "status" | "room" | "usage";
 

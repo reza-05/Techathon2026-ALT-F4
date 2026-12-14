@@ -7,6 +7,7 @@
     "dev": "concurrently -n server,web,bot -c cyan,green,magenta \"pnpm --filter @altf4/server dev\" \"pnpm --filter @altf4/web dev\" \"pnpm --filter @altf4/bot dev\"",
     "dev:core": "concurrently -n server,web -c cyan,green \"pnpm --filter @altf4/server dev\" \"pnpm --filter @altf4/web dev\"",
     "build": "pnpm --filter @altf4/shared typecheck && pnpm --filter @altf4/server build && pnpm --filter @altf4/web build && pnpm --filter @altf4/bot build",
+    "start": "pnpm --filter @altf4/server start",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter @altf4/server test"
   },

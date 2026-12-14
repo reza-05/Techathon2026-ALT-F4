@@ -11,6 +11,14 @@ export function createApp(store: OfficeStore) {
   app.use(cors());
   app.use(express.json());
 
+  app.get("/", (_request, response) => {
+    response.json({
+      status: "ok",
+      service: "powerdown-api",
+      endpoints: ["/health", "/api/snapshot", "/api/devices", "/api/usage", "/api/alerts"]
+    });
+  });
+
   app.get("/health", (_request, response) => {
     response.json({ status: "ok", service: "powerdown-api" });
   });
